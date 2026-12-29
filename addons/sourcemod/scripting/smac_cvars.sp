@@ -78,7 +78,7 @@ public void OnPluginStart()
     g_hCvarADT = new ArrayList();
     
     g_hCvarCycleDelay = SMAC_CreateConVar("smac_cvars_cycle_delay", "30.0", "Seconds to wait between two full passes through the cvar list, per client. (0 = Never pause)", 0, true, 0.0, true, 600.0);
-    
+
     // Check for plugins first.
     AddCvar(Order_First, "0penscript",                  Comp_NonExist, Action_Ban);
     AddCvar(Order_First, "aim_bot",                     Comp_NonExist, Action_Ban);
