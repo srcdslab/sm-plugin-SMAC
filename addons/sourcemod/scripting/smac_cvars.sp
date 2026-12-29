@@ -56,6 +56,9 @@ int g_iRequeryCount[MAXPLAYERS+1];
 int g_iADTIndex[MAXPLAYERS+1] = {-1, ...};
 StringMap g_hCurDataTrie[MAXPLAYERS+1];
 
+// settings
+ConVar g_hCvarCycleDelay;
+
 // plugin state
 bool g_bLateLoad;
 bool g_bPluginStarted;
@@ -73,6 +76,8 @@ public void OnPluginStart()
     
     g_hCvarTrie = new StringMap();
     g_hCvarADT = new ArrayList();
+    
+    g_hCvarCycleDelay = SMAC_CreateConVar("smac_cvars_cycle_delay", "30.0", "Seconds to wait between two full passes through the cvar list, per client. (0 = Never pause)", 0, true, 0.0, true, 600.0);
     
     // Check for plugins first.
     AddCvar(Order_First, "0penscript",                  Comp_NonExist, Action_Ban);
@@ -381,6 +386,16 @@ public Action Timer_QueryNextCvar(Handle timer, any client)
     // Get next cvar
     if (++g_iADTIndex[client] >= g_iADTSize)
     {
+        // The whole list has been checked, pause before the next pass.
+        float fDelay = g_hCvarCycleDelay.FloatValue;
+
+        if (fDelay > 0.0)
+        {
+            g_iADTIndex[client] = -1;
+            g_hTimer[client] = CreateTimer(fDelay, Timer_StartNextPass, client);
+            return Plugin_Stop;
+        }
+
         g_iADTIndex[client] = 0;
     }
 
@@ -403,6 +418,12 @@ public Action Timer_QueryNextCvar(Handle timer, any client)
     // Success!
     g_hCurDataTrie[client] = hDataTrie;
     g_hTimer[client] = CreateTimer(TIME_REQUERY_FIRST, Timer_RequeryCvar, client);
+    return Plugin_Stop;
+}
+
+public Action Timer_StartNextPass(Handle timer, any client)
+{
+    g_hTimer[client] = CreateTimer(0.1, Timer_QueryNextCvar, client, TIMER_REPEAT);
     return Plugin_Stop;
 }
 
