@@ -510,9 +510,19 @@ public void OnConVarQueryFinished(QueryCookie cookie,int client, ConVarQueryResu
 
                 FormatEx(sKickMessage, sizeof(sKickMessage), "%T", "SMAC_ShouldEqual", client, sCvar, sValue, cvarValue);
             }
-            case Comp_StrEqual, Comp_Replicated:
+            case Comp_StrEqual:
             {
                 if (StrEqual(cvarValue, sValue))
+                {
+                    return;
+                }
+
+                FormatEx(sKickMessage, sizeof(sKickMessage), "%T", "SMAC_ShouldEqual", client, sCvar, sValue, cvarValue);
+            }
+            case Comp_Replicated:
+            {
+                // The same number can be written differently on each side ("1" and "1.0").
+                if (StrEqual(cvarValue, sValue) || IsSameNumber(cvarValue, sValue))
                 {
                     return;
                 }
@@ -675,6 +685,21 @@ void ScrambleCvars()
             }
         }
     }
+}
+
+bool IsSameNumber(const char[] sValue1, const char[] sValue2)
+{
+    float fValue1, fValue2;
+    int iLength1 = StringToFloatEx(sValue1, fValue1);
+    int iLength2 = StringToFloatEx(sValue2, fValue2);
+
+    // Both strings must be numbers from start to end.
+    if (!iLength1 || !iLength2 || sValue1[iLength1] != '\0' || sValue2[iLength2] != '\0')
+    {
+        return false;
+    }
+
+    return fValue1 == fValue2;
 }
 
 bool IsReplicating(StringMap hDataTrie)

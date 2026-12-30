@@ -6,6 +6,10 @@ For a lot of people, SMAC has been one of those more elusive plugins due to some
 For information about the plugin and its modules, please use the wiki here: https://github.com/Silenci0/SMAC/wiki
 
 # Changelog
+0.8.17 Update (30-12-2026)
+-----------------
+- smac_cvars - replicated cvars are compared as numbers when both values are numbers: a client answering "1" for host_timescale is no longer banned because the server has "1.0"
+
 0.8.16 Update (29-12-2026)
 -----------------
 - smac_cvars - each client now gets a pause between two full passes through the cvar list, instead of being queried nonstop
