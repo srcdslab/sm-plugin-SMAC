@@ -6,6 +6,10 @@ For a lot of people, SMAC has been one of those more elusive plugins due to some
 For information about the plugin and its modules, please use the wiki here: https://github.com/Silenci0/SMAC/wiki
 
 # Changelog
+0.8.19 Update (31-12-2026)
+-----------------
+- smac_aimbot, smac_client, smac_css_fixes - fixed a wrong variable type in StringMap lookups, which the latest SourcePawn compiler refuses to compile
+
 0.8.18 Update (31-12-2026)
 -----------------
 - smac_cvars - added a setting for cvars the client can't report (not found, not valid or protected)

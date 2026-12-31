@@ -504,7 +504,8 @@ bool IsConnectSpamming(const char[] ip)
 
     if (fSpamTime > 0.0)
     {
-        char sTempIP[17], dummy;
+        char sTempIP[17];
+        int dummy;
 
         // Add any LAN IPs to the ignore list.
         for (int i = 1; i <= MaxClients; i++)

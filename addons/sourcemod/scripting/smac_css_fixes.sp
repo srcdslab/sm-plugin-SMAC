@@ -239,7 +239,8 @@ public Action Command_JoinClass(int client, const char[] command, int argc)
 
     if (iTeam > 1 && GetTeamClientCount(iTeam) > 1)
     {
-        char sAuthID[MAX_AUTHID_LENGTH], dummy;
+        char sAuthID[MAX_AUTHID_LENGTH];
+        int dummy;
 
         if (GetClientAuthId(client, AuthId_Steam2, sAuthID, sizeof(sAuthID), false) && g_hClientSpawned.GetValue(sAuthID, dummy))
         {
