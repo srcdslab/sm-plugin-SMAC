@@ -10,6 +10,12 @@ For information about the plugin and its modules, please use the wiki here: http
 -----------------
 - smac_aimbot, smac_client, smac_css_fixes - fixed a wrong variable type in StringMap lookups, which the latest SourcePawn compiler refuses to compile
 
+0.8.18 Update (31-12-2026)
+-----------------
+- smac_cvars - added a setting for cvars the client can't report (not found, not valid or protected)
+    * Added new convar smac_cvars_unreadable_action (default 2 = same action as a wrong value, as before; 1 = kick instead of ban; 0 = only log it, once per cvar and per map).
+    * The kick reason is no longer empty in this case.
+
 0.8.17 Update (30-12-2026)
 -----------------
 - smac_cvars - replicated cvars are compared as numbers when both values are numbers: a client answering "1" for host_timescale is no longer banned because the server has "1.0"

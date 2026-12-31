@@ -44,6 +44,10 @@ public Plugin myinfo =
 
 #define MAX_REQUERY_ATTEMPTS 4
 
+// smac_cvars_unreadable_action
+#define UNREADABLE_LOG  0
+#define UNREADABLE_KICK 1
+
 // cvar data
 StringMap g_hCvarTrie = null;
 ArrayList g_hCvarADT = null;
@@ -58,6 +62,10 @@ StringMap g_hCurDataTrie[MAXPLAYERS+1];
 
 // settings
 ConVar g_hCvarCycleDelay;
+ConVar g_hCvarUnreadableAction;
+
+// cvars already logged as unreadable on this map
+StringMap g_hUnreadable = null;
 
 // plugin state
 bool g_bLateLoad;
@@ -76,8 +84,10 @@ public void OnPluginStart()
     
     g_hCvarTrie = new StringMap();
     g_hCvarADT = new ArrayList();
+    g_hUnreadable = new StringMap();
     
     g_hCvarCycleDelay = SMAC_CreateConVar("smac_cvars_cycle_delay", "30.0", "Seconds to wait between two full passes through the cvar list, per client. (0 = Never pause)", 0, true, 0.0, true, 600.0);
+    g_hCvarUnreadableAction = SMAC_CreateConVar("smac_cvars_unreadable_action", "2", "What to do when a client can't report the value of a cvar. (0 = Only log it, 1 = Kick instead of ban, 2 = Same action as a wrong value)", 0, true, 0.0, true, 2.0);
 
     // Check for plugins first.
     AddCvar(Order_First, "0penscript",                  Comp_NonExist, Action_Ban);
@@ -454,6 +464,11 @@ public Action Timer_RequeryCvar(Handle timer, any client)
     return Plugin_Stop;
 }
 
+public void OnMapStart()
+{
+    g_hUnreadable.Clear();
+}
+
 public void OnConVarQueryFinished(QueryCookie cookie,int client, ConVarQueryResult result, const char[] cvarName, const char[] cvarValue, any serial)
 {
     if (GetClientFromSerial(serial) != client)
@@ -487,6 +502,7 @@ public void OnConVarQueryFinished(QueryCookie cookie,int client, ConVarQueryResu
     // Initialize data
     CvarComp SCCompType; 
     char sValue[MAX_CVAR_VALUE_LEN], sValue2[MAX_CVAR_VALUE_LEN], sKickMessage[255];
+    bool bUnreadable;
     hDataTrie.GetValue(Cvar_CompType, SCCompType);
     hDataTrie.GetString(Cvar_Value, sValue, sizeof(sValue));
     hDataTrie.GetString(Cvar_Value2, sValue2, sizeof(sValue2));
@@ -580,10 +596,27 @@ public void OnConVarQueryFinished(QueryCookie cookie,int client, ConVarQueryResu
 
         FormatEx(sKickMessage, sizeof(sKickMessage), "ConVar %s violation", sCvar);
     }
+    else
+    {
+        // The client has no value to compare: not found, not valid or protected.
+        if (g_hCvarUnreadableAction.IntValue == UNREADABLE_LOG)
+        {
+            LogUnreadable(client, sCvar, result);
+            return;
+        }
+
+        bUnreadable = true;
+        FormatEx(sKickMessage, sizeof(sKickMessage), "ConVar %s violation", sCvar);
+    }
 
     // The client failed relevant checks.
     CvarAction CAction;
     hDataTrie.GetValue(Cvar_Action, CAction);
+
+    if (bUnreadable && CAction == Action_Ban && g_hCvarUnreadableAction.IntValue == UNREADABLE_KICK)
+    {
+        CAction = Action_Kick;
+    }
 
     KeyValues info = new KeyValues("");
 
@@ -629,6 +662,19 @@ public void OnConVarQueryFinished(QueryCookie cookie,int client, ConVarQueryResu
     }
 
     delete info;
+}
+
+void LogUnreadable(int client, const char[] sCvar, ConVarQueryResult result)
+{
+    // Once per cvar and per map, every client may be in this case.
+    if (!g_hUnreadable.SetValue(sCvar, true, false))
+    {
+        return;
+    }
+
+    char sResult[16];
+    GetQueryResultString(result, sResult, sizeof(sResult));
+    SMAC_Log("Convar \"%s\" could not be checked on %L: result \"%s\". No action taken, not logged again on this map.", sCvar, client, sResult);
 }
 
 public void OnConVarChanged(ConVar convar, char[] oldValue, char[] newValue)
