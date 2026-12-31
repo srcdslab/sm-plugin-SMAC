@@ -214,7 +214,8 @@ public Action Event_PlayerSpawn(Event event, const char[] name, bool dontBroadca
 
 public Action Event_PlayerDeath(Event event, const char[] name, bool dontBroadcast)
 {
-    char sWeapon[32], dummy;
+    char sWeapon[32];
+    int dummy;
     //GetEventString(event, "weapon", sWeapon, sizeof(sWeapon));
     event.GetString("weapon", sWeapon, sizeof(sWeapon));
 
@@ -249,7 +250,8 @@ public Action Event_EntityKilled(Event event, const char[] name, bool dontBroadc
     
     if (IS_CLIENT(victim) && IS_CLIENT(attacker) && victim != attacker && attacker == inflictor && IsClientInGame(victim) && IsClientInGame(attacker))
     {
-        char sWeapon[32], dummy;
+        char sWeapon[32];
+        int dummy;
         GetClientWeapon(attacker, sWeapon, sizeof(sWeapon));
         
         if (g_IgnoreWeapons.GetValue(sWeapon, dummy))
@@ -278,7 +280,8 @@ public Action TF2_Event_PlayerDeath(Event event, const char[] name, bool dontBro
 
     if (IS_CLIENT(victim) && IS_CLIENT(attacker) && victim != attacker && attacker == inflictor && IsClientInGame(victim) && IsClientInGame(attacker))
     {
-        char sWeapon[32], dummy;
+        char sWeapon[32];
+        int dummy;
         GetClientWeapon(attacker, sWeapon, sizeof(sWeapon));
 
         if (g_IgnoreWeapons.GetValue(sWeapon, dummy))
